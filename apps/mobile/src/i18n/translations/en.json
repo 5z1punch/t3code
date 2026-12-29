@@ -2727,6 +2727,7 @@
   "29178d667d6088bb": "Use credit",
   "b7a969be583e9bde": "This connection cannot manage provider accounts.",
   "f4371ee0a9c00c07": "This account is no longer reporting limits on the selected environments.",
+  "96c8e3b38d2fd0c6": [["spent"], " spent"],
   "48ccf4190b671dc7": ["Resets ", ["time"]],
   "5b31351313f09d8a": ["Even pace: ", ["evenPace"], "% left by now"],
   "2de85d59e0eebe92": ["Restores ", ["percent"], "% of the pool"],

@@ -78,7 +78,9 @@ function percentFromAmounts(used: number | null | undefined, limit: number | nul
   return Number.isFinite(percent) ? clampPercent(percent) : undefined;
 }
 
-function readSpendPercent(rateLimits: NonNullable<SDKControlGetUsageResponse["rate_limits"]>) {
+function readUsageCredits(
+  rateLimits: NonNullable<SDKControlGetUsageResponse["rate_limits"]>,
+): Pick<ServerProviderUsageWindow, "usedPercent" | "spend"> | undefined {
   const spend = Option.getOrUndefined(
     decodeSpendBudget((rateLimits as { readonly spend?: unknown }).spend),
   );
@@ -90,14 +92,24 @@ function readSpendPercent(rateLimits: NonNullable<SDKControlGetUsageResponse["ra
     spend.used.exponent === spend.limit.exponent
   ) {
     const percent = percentFromAmounts(spend.used.amount_minor, spend.limit.amount_minor);
-    if (percent !== undefined) return percent;
+    if (percent !== undefined) {
+      const scale = 10 ** spend.used.exponent;
+      return {
+        usedPercent: percent,
+        spend: {
+          used: spend.used.amount_minor / scale,
+          limit: spend.limit.amount_minor / scale,
+          currency: spend.used.currency.trim(),
+        },
+      };
+    }
   }
 
   const extra = rateLimits.extra_usage;
   if (extra?.is_enabled !== true) return undefined;
   const percent = percentFromAmounts(extra.used_credits, extra.monthly_limit) ?? extra.utilization;
   return typeof percent === "number" && Number.isFinite(percent) && percent >= 0
-    ? clampPercent(percent)
+    ? { usedPercent: clampPercent(percent) }
     : undefined;
 }
 
@@ -198,14 +210,14 @@ export function claudeUsageResponseToLimits(input: {
     );
     overageIncluded ??= entry.display_name;
   }
-  const spendPercent = readSpendPercent(response.rate_limits);
+  const usageCredits = readUsageCredits(response.rate_limits);
   const extra = response.rate_limits.extra_usage;
-  if (spendPercent !== undefined) {
+  if (usageCredits) {
     windows.push({
       id: "monthly_spend",
       kind: "monthly",
-      label: "Monthly spend",
-      usedPercent: spendPercent,
+      label: "Usage credits",
+      ...usageCredits,
     });
   }
   return {
