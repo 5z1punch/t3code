@@ -17,13 +17,14 @@ import {
   usageLimitDisplayPercent,
   type ResetCreditChoice,
 } from "@t3tools/shared/usageLimits";
+import { formatSpend } from "@t3tools/shared/usageFormat";
 import { resetCreditChoices } from "@t3tools/shared/usageLimitsCopy";
 import { msg } from "gt-i18n";
 import { type ReactNode, useState } from "react";
 import { useRoute } from "nitro-ui-navigation";
 import { Text, View } from "nitro-ui-renderer";
 
-import { m as mNow, useMessages } from "../../i18n/messages.ts";
+import { m as mNow, useFormattingLocale, useMessages } from "../../i18n/messages.ts";
 import type { UsageRoutes } from "../../routes.ts";
 import { environmentPresentations } from "../../state/environments.ts";
 import { preferencesAtom } from "../../state/preferences.ts";
@@ -173,6 +174,7 @@ export function UsageAccountScreen() {
   const showUsed = useAtomValue(preferencesAtom, (preferences) => preferences.usageLimitsShowUsed);
   const theme = useTheme();
   const m = useMessages();
+  const locale = useFormattingLocale();
   const { accountKey, windowId, windowKind, environmentIds } = useRoute()
     .params as UsageRoutes["UsageAccount"];
   const presentations = useAtomValue(environmentPresentations.presentationsWithProvidersAtom);
@@ -236,6 +238,11 @@ export function UsageAccountScreen() {
                   )
                 : m(msg`${{ remaining: remainingPercent(window) }}% left`)}
             </Text>
+            {window.spend ? (
+              <Text fontSize={14} color={theme.secondary} numberOfLines={0}>
+                {m(msg`${{ spent: formatSpend(window.spend, locale) }} spent`)}
+              </Text>
+            ) : null}
             {window.resetsAt ? (
               <Text fontSize={14} color={theme.secondary}>
                 {m(

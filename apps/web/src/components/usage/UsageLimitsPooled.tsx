@@ -13,7 +13,8 @@ import {
   usageLimitDisplayPercent,
   type ResetCreditChoice,
 } from "@t3tools/shared/usageLimits";
-import { T, Var, useGT, useMessages, plural, part } from "gt-react";
+import { formatSpend } from "@t3tools/shared/usageFormat";
+import { T, Var, useGT, useLocale, useMessages, plural, part } from "gt-react";
 import type { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { normalizeProviderAccentColor } from "@t3tools/client-runtime/state/provider-instance-display";
 import { AlertTriangleIcon, ExternalLinkIcon, InfoIcon, TicketIcon } from "lucide-react";
@@ -176,6 +177,7 @@ function SegmentPopover({
   const showUsed = useClientSettings((settings) => settings.usageLimitsShowUsed);
   const timestampFormat = usePrimarySettings((settings) => settings.timestampFormat);
   const gt = useGT();
+  const locale = useLocale();
   const m = useMessages();
   const remaining = remainingPercent(window);
   const displayed = usageLimitDisplayPercent(remaining, showUsed);
@@ -234,6 +236,11 @@ function SegmentPopover({
         >
           {displayed}%
         </Row>
+        {window.spend ? (
+          <Row label={gt({ context: "money used from a budget" })`Spent`}>
+            {formatSpend(window.spend, locale)}
+          </Row>
+        ) : null}
         {window.resetsAt ? (
           <Row label={gt({ context: "when the usage window resets" })`Resets`}>
             {formatUpcomingTimestamp(window.resetsAt, timestampFormat, now, undefined, m)}
@@ -701,7 +708,11 @@ function PoolWindowCard({
 }) {
   const showUsed = useClientSettings((settings) => settings.usageLimitsShowUsed);
   const m = useMessages();
+  const gt = useGT();
+  const locale = useLocale();
   const nextRefill = pool.resets.find((reset) => reset.at > now && reset.restoresPercent > 0);
+  // Budgets can differ in currency, so several accounts keep their amounts in their own popovers.
+  const spend = pool.columns.length === 1 ? pool.members[0]?.window.spend : undefined;
   return (
     <div className="grid items-center gap-x-6 gap-y-3 rounded-lg border border-border/60 p-4 md:grid-cols-[11rem_minmax(0,1fr)]">
       <div className="flex flex-col gap-1">
@@ -734,7 +745,14 @@ function PoolWindowCard({
           </span>
         ) : null}
       </div>
-      <PoolBar pool={pool} color={color} now={now} />
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <PoolBar pool={pool} color={color} now={now} />
+        {spend ? (
+          <span className="text-xs text-muted-foreground tabular-nums">
+            {gt`${{ spent: formatSpend(spend, locale) }} spent`}
+          </span>
+        ) : null}
+      </div>
       {description ? (
         <p className="text-xs text-muted-foreground md:col-span-2">{description}</p>
       ) : null}

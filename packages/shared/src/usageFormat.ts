@@ -1,4 +1,5 @@
 // oxlint-disable effecttsgo/global-date -- Usage windows are calendar days in the viewer's zone, derived from wall-clock "now" via Intl.
+import type { ServerProviderUsageSpend } from "@t3tools/contracts/providerUsageLimits";
 import {
   UsageDay,
   type UsageResolution,
@@ -92,6 +93,22 @@ export function usageSourceMessages(
 
 export function formatUsd(value: number, locale?: string): string {
   return numberFormatter(formatLocale(locale), true).format(value);
+}
+
+/** "$46.31 / $500.00": used, then the budget. */
+export function formatSpend(spend: ServerProviderUsageSpend, locale?: string): string {
+  const format = (amount: number) => {
+    try {
+      return new Intl.NumberFormat(formatLocale(locale), {
+        style: "currency",
+        currency: spend.currency,
+      }).format(amount);
+    } catch {
+      // Intl throws on a unit that is not a currency code, such as "credits".
+      return `${amount.toFixed(2)} ${spend.currency}`;
+    }
+  };
+  return `${format(spend.used)} / ${format(spend.limit)}`;
 }
 
 export function formatCount(value: number, locale?: string): string {
