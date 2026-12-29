@@ -20,6 +20,7 @@ import {
   collectLimitNotices,
   cursorUsageWindowDetails,
 } from "@t3tools/shared/usageLimitsCopy";
+import { formatSpend } from "@t3tools/shared/usageFormat";
 import * as Atom from "effect/reactivity/Atom";
 import { msg } from "gt-i18n";
 import { memo, type ReactNode, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -27,7 +28,7 @@ import { useNavigation } from "nitro-ui-navigation";
 import type { StackNavigationProp } from "nitro-ui-navigation";
 import { Text, View } from "nitro-ui-renderer";
 
-import { type MessageResolver, useMessages } from "../../i18n/messages.ts";
+import { type MessageResolver, useFormattingLocale, useMessages } from "../../i18n/messages.ts";
 import type { UsageRoutes } from "../../routes.ts";
 import { environmentPresentations } from "../../state/environments.ts";
 import { preferencesAtom } from "../../state/preferences.ts";
@@ -202,6 +203,7 @@ function PoolWindowRow(props: {
   const showUsed = useAtomValue(preferencesAtom, (preferences) => preferences.usageLimitsShowUsed);
   const theme = useTheme();
   const m = useMessages();
+  const locale = useFormattingLocale();
   const navigation = useNavigation<StackNavigationProp<UsageRoutes>>();
   const nextRefill = pool.resets.find((reset) => reset.at > now && reset.restoresPercent > 0);
   const refill = nextRefill
@@ -216,6 +218,8 @@ function PoolWindowRow(props: {
     });
 
   const single = pool.columns.length === 1 ? pool.members[0] : undefined;
+  // Budgets can differ in currency, so several accounts keep their amounts on their own screens.
+  const spend = single?.window.spend;
   const resetDetail = refill ?? (single && resetLabels(single.window, now, m)?.full);
   const summary = (
     <View layout={{ gap: 6 }}>
@@ -323,6 +327,11 @@ function PoolWindowRow(props: {
           );
         })}
       </View>
+      {spend ? (
+        <Text fontSize={12} color={theme.secondary} numberOfLines={0}>
+          {m(msg`${{ spent: formatSpend(spend, locale) }} spent`)}
+        </Text>
+      ) : null}
       {resetDetail || pool.pace ? (
         <View layout={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           {refill === null ? null : (

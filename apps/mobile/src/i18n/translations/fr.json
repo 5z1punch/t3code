@@ -2727,6 +2727,7 @@
   "29178d667d6088bb": "Utiliser le crédit",
   "b7a969be583e9bde": "Cette connexion ne peut pas gérer les comptes des fournisseurs.",
   "f4371ee0a9c00c07": "Ce compte ne signale plus de limites dans les environnements sélectionnés.",
+  "96c8e3b38d2fd0c6": [["spent"], " dépensés"],
   "48ccf4190b671dc7": ["Réinitialisation ", ["time"]],
   "5b31351313f09d8a": ["Rythme régulier : ", ["evenPace"], " % restants à ce stade"],
   "2de85d59e0eebe92": ["Rétablit ", ["percent"], " % du pool"],

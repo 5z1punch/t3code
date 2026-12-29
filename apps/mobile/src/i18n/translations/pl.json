@@ -2730,6 +2730,7 @@
   "29178d667d6088bb": "Użyj kredytu",
   "b7a969be583e9bde": "To połączenie nie może zarządzać kontami dostawców.",
   "f4371ee0a9c00c07": "To konto nie zgłasza już limitów w wybranych środowiskach.",
+  "96c8e3b38d2fd0c6": ["Wydano ", ["spent"]],
   "48ccf4190b671dc7": ["Reset o ", ["time"]],
   "5b31351313f09d8a": ["Równe tempo: do tej pory powinno pozostać ", ["evenPace"], "%"],
   "2de85d59e0eebe92": ["Przywraca ", ["percent"], "% puli"],

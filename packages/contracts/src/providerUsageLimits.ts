@@ -9,6 +9,15 @@ import {
 import { ProviderDriverKind, ProviderInstanceId } from "./providerInstance.ts";
 import { UsageLimitSourceId } from "./usageLimitSourceId.ts";
 
+/** Money used against a budget, in major currency units (70.09, not 7009). */
+export const ServerProviderUsageSpend = Schema.Struct({
+  used: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0)),
+  limit: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0)),
+  /** Usually an ISO 4217 code, as the provider reports it. */
+  currency: TrimmedNonEmptyString,
+});
+export type ServerProviderUsageSpend = typeof ServerProviderUsageSpend.Type;
+
 /** Stable per-provider ids let sparse updates merge with full probes. */
 export const ServerProviderUsageWindow = Schema.Struct({
   id: TrimmedNonEmptyString,
@@ -22,6 +31,7 @@ export const ServerProviderUsageWindow = Schema.Struct({
   /** The account keeps working past this limit, at extra cost. */
   overageAllowed: Schema.optional(Schema.Boolean),
   windowDurationMins: Schema.optional(NonNegativeInt),
+  spend: Schema.optional(ServerProviderUsageSpend),
 });
 export type ServerProviderUsageWindow = typeof ServerProviderUsageWindow.Type;
 

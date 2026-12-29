@@ -20,7 +20,8 @@ import {
   collectLimitNotices,
   cursorUsageWindowDetails,
 } from "@t3tools/shared/usageLimitsCopy";
-import { msg, T, useGT, useMessages, Var, plural, part } from "gt-react-native";
+import { formatSpend } from "@t3tools/shared/usageFormat";
+import { msg, T, useGT, useLocale, useMessages, Var, plural, part } from "gt-react-native";
 import { type ReactNode, use, useId, useState } from "react";
 import { Pressable, View } from "react-native";
 import { useNowMinuteMs } from "../../lib/clock";
@@ -230,6 +231,7 @@ function PoolWindowRow({
   const navigation = useNavigation();
   const gt = useGT();
   const m = useMessages();
+  const locale = useLocale();
   const [barWidth, setBarWidth] = useState(0);
   // Each segment needs room for its account, percent and reset to label itself.
   const segmentWidth = barWidth / Math.max(pool.columns.length, 1);
@@ -250,6 +252,10 @@ function PoolWindowRow({
     : null;
   const reset = refill ?? (single && resetLabels(single.window, now, m)?.full);
   const timeLeft = single ? paceRemainingPercent(single.window, now) : null;
+  // Budgets can differ in currency, so several accounts keep their amounts on their own screens.
+  const spent = single?.window.spend
+    ? gt`${{ spent: formatSpend(single.window.spend, locale) }} spent`
+    : null;
   const quotaLabel = showUsed
     ? gt`${{ used: usageLimitDisplayPercent(pool.remainingPercent, true) }}% used`
     : gt`${{ remaining: pool.remainingPercent }}% left`;
@@ -288,6 +294,7 @@ function PoolWindowRow({
           </PaceGap>
         </View>
       ) : null}
+      {spent ? <Text className="text-sm tabular-nums text-foreground-muted">{spent}</Text> : null}
       {reset || pool.pace ? (
         <View className="flex-row flex-wrap items-center justify-between gap-x-2 gap-y-1">
           {reset ? (
@@ -309,6 +316,7 @@ function PoolWindowRow({
           label === null ? null : (label ?? pool.label),
           description,
           quotaLabel,
+          spent,
           timeLeft === null ? null : gt`${{ timeLeft }}% of the window left`,
           reset,
           pool.pace && m(PACE_LABEL[pool.pace]),
@@ -771,6 +779,7 @@ export function UsageLimitAccountScreen({ route }: AccountScreenProps) {
   const reset = pool?.resets.find((candidate) => candidate.member.account.key === accountKey);
   const [revealed, setRevealed] = useState(false);
   const gt = useGT();
+  const locale = useLocale();
   return (
     <SettingsScreen title={gt({ context: "screen title" })`Account`}>
       <ScrollView
@@ -824,6 +833,11 @@ export function UsageLimitAccountScreen({ route }: AccountScreenProps) {
                   </T>
                 )}
               </Text>
+              {window.spend ? (
+                <Text selectable className="text-sm tabular-nums text-foreground-muted">
+                  {gt`${{ spent: formatSpend(window.spend, locale) }} spent`}
+                </Text>
+              ) : null}
               {window.resetsAt ? (
                 <Text selectable className="text-sm text-foreground-muted">
                   <T>
